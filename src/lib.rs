@@ -1,4 +1,6 @@
 mod day1;
+mod day2;
+pub mod personal_lib;
 use std::fs;
 
 pub fn day_selector(mut arguments: Vec<String>) {
@@ -37,7 +39,8 @@ pub fn day_selector(mut arguments: Vec<String>) {
 
     let result = match day {
         1 => day1::selector(file_contents, challenge),
-        2..12 => todo!(),
+        2 => day2::selector(file_contents, challenge),
+        3..=12 => todo!(),
         _ => unreachable!(),
     };
     match result {

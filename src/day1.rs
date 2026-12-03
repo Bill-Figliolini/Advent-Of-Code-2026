@@ -1,6 +1,6 @@
-use std::collections::{BTreeMap, HashMap};
-
 use anyhow::{Result, anyhow};
+
+use crate::personal_lib::Counter;
 
 pub fn selector(file_contents: String, challenge: u32) -> Result<i64> {
     let input = file_contents
@@ -16,44 +16,27 @@ pub fn selector(file_contents: String, challenge: u32) -> Result<i64> {
     }
 }
 
-fn day1_1(mut input: BTreeMap<i64, Vec<i64>>) -> i64 {
-    let mut result = 1;
-    let mut current_highest = input.pop_last().unwrap().1;
-    for _ in 0..3 {
-        if current_highest.is_empty() {
-            current_highest = input.pop_last().unwrap().1;
-        }
-        let highest_val = current_highest.pop().unwrap();
-        dbg!(&highest_val);
-        result *= highest_val;
-    }
-    result
+fn day1_1(input: Vec<(usize, i64)>) -> i64 {
+    input
+        .into_iter()
+        .rev()
+        .take(3)
+        .map(|(_count, id)| id)
+        .product()
 }
 
-fn day1_2(mut input: BTreeMap<i64, Vec<i64>>) -> i64 {
-    let mut result = 1;
-    let mut current_lowest = input.pop_first().unwrap().1;
-    for _ in 0..3 {
-        if current_lowest.is_empty() {
-            current_lowest = input.pop_first().unwrap().1;
-        }
-        let lowest_val = current_lowest.pop().unwrap();
-        result *= lowest_val;
-    }
-    result
+fn day1_2(input: Vec<(usize, i64)>) -> i64 {
+    input.into_iter().take(3).map(|(_count, id)| id).product()
 }
-fn day1(input: Vec<i64>, solver: impl Fn(BTreeMap<i64, Vec<i64>>) -> i64) -> i64 {
-    let counts: HashMap<i64, i64> = input.into_iter().fold(HashMap::new(), |mut acc, input| {
-        *acc.entry(input).or_insert(0) += 1;
-        acc
-    });
-    let sorted_counts: BTreeMap<i64, Vec<i64>> =
-        counts
-            .into_iter()
-            .fold(BTreeMap::new(), |mut acc, (id, count)| {
-                acc.entry(count).or_default().push(id);
-                acc
-            });
+
+fn day1(input: Vec<i64>, solver: impl Fn(Vec<(usize, i64)>) -> i64) -> i64 {
+    let counts: Counter<i64> = input.into_iter().collect();
+    let mut sorted_counts: Vec<(usize, i64)> =
+        counts.into_iter().fold(Vec::new(), |mut acc, (id, count)| {
+            acc.push((count, id));
+            acc
+        });
+    sorted_counts.sort();
 
     solver(sorted_counts)
 }
