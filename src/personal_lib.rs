@@ -7,6 +7,20 @@ where
     inner: HashMap<T, usize>,
 }
 
+impl<T> Counter<T>
+where
+    T: PartialEq + Eq + Hash + Copy,
+{
+    pub fn take(&mut self, k: &T) -> Option<(T, usize)> {
+        self.inner.remove_entry(k)
+    }
+    pub fn is_empty(&self) -> bool {
+        self.inner.is_empty()
+    }
+    pub fn keys(&self) -> Vec<T> {
+        self.inner.keys().copied().collect()
+    }
+}
 impl<T> FromIterator<T> for Counter<T>
 where
     T: PartialEq + Eq + Hash,

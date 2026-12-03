@@ -1,6 +1,8 @@
-use std::fmt::Display;
+use std::{fmt::Display, iter::repeat_n};
 
 use anyhow::{Result, anyhow};
+
+use crate::personal_lib::Counter;
 
 pub fn selector(file_contents: String, challenge: u32) -> Result<i64> {
     if challenge == 1 {
@@ -19,7 +21,22 @@ fn parse_1(input: &str) -> Vec<Color> {
 }
 
 fn parse_2(input: &str) -> Vec<Color> {
-    input.chars().filter_map(Color::from_char).collect()
+    let mut counts: Counter<Color> = input.chars().filter_map(Color::from_char).collect();
+    let mut maximized_counts = Vec::new();
+    let mut current = Color::R;
+    let (_, count) = counts.take(&current).unwrap();
+    maximized_counts.extend(repeat_n(current, count));
+
+    while !counts.is_empty() {
+        let remaining_colors = counts.keys();
+        current = remaining_colors
+            .into_iter()
+            .max_by_key(|color| current.distance_to(color))
+            .unwrap();
+        let (_, count) = counts.take(&current).unwrap();
+        maximized_counts.extend(repeat_n(current, count));
+    }
+    maximized_counts
 }
 
 fn day2(input: Vec<Color>) -> i64 {
@@ -35,7 +52,7 @@ fn day2(input: Vec<Color>) -> i64 {
     distance
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Hash)]
 enum Color {
     R,
     O,
@@ -103,6 +120,38 @@ mod tests {
         let input = parse_1("obbvb");
         let result = day2(input);
         let expected_result = 16;
+
+        assert_eq!(result, expected_result);
+    }
+    #[test]
+    fn example1_2() {
+        let input = parse_2("rybryb");
+        let result = day2(input);
+        let expected_result = 32;
+
+        assert_eq!(result, expected_result);
+    }
+    #[test]
+    fn example2_2() {
+        let input = parse_2("vrvbvg");
+        let result = day2(input);
+        let expected_result = 33;
+
+        assert_eq!(result, expected_result);
+    }
+    #[test]
+    fn example3_2() {
+        let input = parse_2("groovyyoyo");
+        let result = day2(input);
+        let expected_result = 55;
+
+        assert_eq!(result, expected_result);
+    }
+    #[test]
+    fn example4_2() {
+        let input = parse_2("roygbvroygbvroygbv");
+        let result = day2(input);
+        let expected_result = 103;
 
         assert_eq!(result, expected_result);
     }
